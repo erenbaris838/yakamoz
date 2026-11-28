@@ -43,6 +43,7 @@ const H = 540; let W = 960, VH = 540, OY = 0, scale = 1, dpr = 1;
 function resize() {
   dpr = Math.min(2, window.devicePixelRatio || 1);
   const w = window.innerWidth, h = window.innerHeight;
+  if (w < 2 || h < 2) return;
   scale = Math.min(h / H, w / 560); W = w / scale; VH = h / scale; OY = VH - H;
   cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
   dark.width = Math.max(1, cv.width >> 1); dark.height = Math.max(1, cv.height >> 1);
@@ -523,6 +524,7 @@ function frame(now) {
   render(sc);
 }
 function render(sc) {
+  if (window.innerWidth < 2 || window.innerHeight < 2) return;
   const k = scale * dpr;
   cx.setTransform(k, 0, 0, k, 0, OY * k);
   cx.globalCompositeOperation = 'source-over'; cx.globalAlpha = 1;
