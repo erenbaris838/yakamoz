@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Yakamoz — A Lighthouse Story</title>
+<meta name="description" content="A short story game: return to Gull Island, find your grandfather and light the lighthouse before the storm. Puzzles, memories and two endings. Free, no ads.">
+<meta name="theme-color" content="#0b1230">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--font:Georgia,"Iowan Old Style","Palatino Linotype","Noto Serif","Noto Serif CJK JP",serif;--ui:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;--ink:#f3ead8;--dim:#b9b2a3;--gold:#f1c27d;--card:rgba(12,16,34,.88);--line:rgba(241,194,125,.28)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#05070f;color:var(--ink);font-family:var(--ui);user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+[hidden]{display:none!important}
+#hud,#inv{z-index:2}#fade{z-index:5}#dlg{z-index:6}#card{z-index:7}#ui{z-index:8}#toast{z-index:9}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#hud{position:fixed;left:0;right:0;top:0;display:flex;align-items:flex-start;justify-content:space-between;padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left));pointer-events:none}
+#obj{font-family:var(--font);font-style:italic;font-size:17px;color:var(--ink);text-shadow:0 2px 6px #000;opacity:.92;max-width:60vw}
+#obj b{font-style:normal;color:var(--gold);font-weight:600;margin-right:6px}
+.hb{pointer-events:auto;width:44px;height:44px;border-radius:12px;background:rgba(10,14,30,.6);border:1px solid var(--line);font-size:20px;margin-left:8px;display:inline-flex;align-items:center;justify-content:center}
+#inv{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:8px;pointer-events:auto}
+.it{width:48px;height:48px;border-radius:12px;background:rgba(10,14,30,.66);border:1px solid var(--line);font-size:24px;display:flex;align-items:center;justify-content:center;position:relative}
+.it[data-sel="1"]{border-color:var(--gold);box-shadow:0 0 0 2px rgba(241,194,125,.35)}
+#dlg{position:fixed;left:50%;top:max(62px,calc(env(safe-area-inset-top) + 56px));transform:translateX(-50%);width:min(820px,calc(100% - 24px));background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 20px 18px;font-family:var(--font);font-size:20px;line-height:1.5;box-shadow:0 20px 50px rgba(0,0,0,.5);cursor:pointer;min-height:96px}
+#dlg .who{font-family:var(--ui);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:4px;font-weight:700}
+#dlg.nar{font-style:italic;text-align:center;background:rgba(5,7,15,.78)}
+#dlg .more{position:absolute;right:16px;bottom:8px;color:var(--gold);font-size:14px;animation:bob 1s infinite}
+@keyframes bob{50%{transform:translateY(3px)}}
+#choices{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+#choices button{padding:12px 16px;border-radius:12px;border:1px solid var(--line);background:rgba(241,194,125,.08);font-family:var(--font);font-size:18px;text-align:left}
+#choices button:hover{background:rgba(241,194,125,.18)}
+#card{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;font-family:var(--font);font-size:clamp(30px,6vw,64px);color:var(--ink);text-shadow:0 4px 24px rgba(0,0,0,.8);opacity:0;transition:opacity 1.2s;text-align:center;padding:20px}
+#card.on{opacity:1}
+#fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity 1.2s}
+#fade.on{opacity:1}
+#ui{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto}
+#ui.dim{background:radial-gradient(ellipse at center,rgba(5,7,15,.25),rgba(5,7,15,.75))}
+.panel{width:min(480px,100%);background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px;box-shadow:0 30px 80px rgba(0,0,0,.6);text-align:center;max-height:calc(100% - 8px);overflow:auto}
+.panel.wide{width:min(640px,100%)}
+.logo{font-family:var(--font);font-size:clamp(46px,9vw,76px);letter-spacing:.04em;color:#e9f6ff;text-shadow:0 0 18px rgba(120,220,255,.65),0 0 46px rgba(80,180,255,.35);margin:6px 0 0}
+.sub{font-family:var(--font);font-style:italic;color:var(--gold);margin:4px 0 22px;font-size:18px}
+h2{font-family:var(--font);font-weight:400;font-size:28px;margin:0 0 14px;color:var(--gold)}
+.btn{display:block;width:100%;padding:14px 18px;margin-top:10px;border-radius:14px;border:1px solid var(--line);background:rgba(241,194,125,.07);font-size:18px;font-weight:600;letter-spacing:.02em}
+.btn:hover{background:rgba(241,194,125,.16)}
+.btn.main{background:linear-gradient(180deg,#f1c27d,#d99a4a);color:#1a1206;border:0}
+.row{display:flex;gap:10px}.row .btn{flex:1}
+.small{font-size:13px;color:var(--dim);margin-top:16px;line-height:1.6}
+.small a{color:inherit}
+.set{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.08);text-align:left;font-weight:600}
+.seg{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.seg button{padding:7px 12px;border-radius:10px;border:1px solid var(--line);font-size:14px}
+.seg button[aria-pressed=true]{background:var(--gold);color:#1a1206}
+.page{font-family:var(--font);font-size:19px;line-height:1.6;text-align:left;background:#efe3c8;color:#2b2113;border-radius:10px;padding:22px 24px;min-height:200px;box-shadow:inset 0 0 40px rgba(120,80,30,.25)}
+.page .no{font-family:var(--ui);font-size:12px;color:#8a7350;letter-spacing:.1em;margin-bottom:8px}
+.morse{display:grid;grid-template-columns:repeat(4,1fr);gap:4px 12px;margin-top:12px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px}
+.pz{display:flex;flex-direction:column;align-items:center;gap:12px}
+.pz canvas,.pz svg{max-width:100%;touch-action:none}
+.wheels{display:flex;gap:10px;justify-content:center}
+.wheel{display:flex;flex-direction:column;align-items:center;gap:6px}
+.wheel span{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:40px;width:56px;padding:6px 0;background:#0a0f20;border:1px solid var(--line);border-radius:10px}
+.wheel button,.arrow{width:56px;height:36px;border-radius:10px;border:1px solid var(--line);font-size:18px}
+.levers{display:flex;gap:14px;justify-content:center}
+.lever{width:96px;padding:12px 6px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.04);display:flex;flex-direction:column;align-items:center;gap:8px;font-weight:600}
+.lever i{font-style:normal;font-size:30px}
+.lever[data-on="1"]{background:rgba(241,194,125,.2);border-color:var(--gold)}
+.lamps{display:flex;gap:10px}.lamps b{width:16px;height:16px;border-radius:50%;background:#333}.lamps b.on{background:#ffd27a;box-shadow:0 0 12px #ffb84a}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+.msg{min-height:22px;color:var(--gold);font-family:var(--font);font-style:italic}
+#toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:var(--card);border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-size:15px;pointer-events:none}
+@media (max-width:600px){#dlg{font-size:17px;padding:14px 16px 16px}#obj{font-size:15px}.lever{width:84px}}
+@media (min-width:1400px) and (min-height:850px){.panel{zoom:1.2}#dlg{font-size:22px}}
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="hud" hidden><div id="obj"></div><div><button class="hb" id="bJournal" aria-label="Journal">📖</button><button class="hb" id="bPause" aria-label="Menu">☰</button></div></div>
+<div id="inv" hidden></div>
+<div id="dlg" hidden><div class="who"></div><div class="txt"></div><div id="choices"></div><div class="more" hidden>▼</div></div>
+<div id="card"></div>
+<div id="fade"></div>
+<div id="ui"></div>
+<div id="toast" hidden></div>
+<script src="story.js"></script>
+<script src="engine.js"></script>
+<script src="scenes.js"></script>
+</body>
+</html>
